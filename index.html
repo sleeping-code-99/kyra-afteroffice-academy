@@ -372,8 +372,14 @@ try {
 <script>
 window.addEventListener('DOMContentLoaded', async function() {
   document.body.style.opacity = '0';
-  if(!sb) return;
-  
+  // Tunggu sb siap (supabase CDN mungkin belum load)
+  let attempts = 0;
+  while(!sb && attempts < 20) {
+    await new Promise(r => setTimeout(r, 100));
+    attempts++;
+  }
+  if(!sb) { window.location.replace('login.html'); return; }
+
   // Cek session
   let session = null;
   try {
