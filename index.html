@@ -372,13 +372,24 @@ try {
 <script>
 window.addEventListener('DOMContentLoaded', async function() {
   document.body.style.opacity = '0';
-  if(!sb) { window.location.replace('login.html'); return; }
+  if(!sb) return;
+  
+  // Cek session
+  let session = null;
   try {
-    const { data: { session } } = await sb.auth.getSession();
-    if(!session || !session.user) {
-      window.location.replace('login.html');
-      return;
-    }
+    const res = await sb.auth.getSession();
+    session = res.data.session;
+  } catch(e) {
+    console.error('getSession error:', e);
+  }
+
+  if(!session || !session.user) {
+    window.location.replace('login.html');
+    return;
+  }
+
+  // Session valid - init app
+  try {
     currentUser = session.user;
     const email = session.user.email;
     const ini = email.charAt(0).toUpperCase();
@@ -398,8 +409,9 @@ window.addEventListener('DOMContentLoaded', async function() {
     document.body.style.opacity = '1';
     showPage('projects', document.getElementById('nav-projects'));
   } catch(e) {
+    // Jangan redirect - tampilkan error saja
     console.error('Init error:', e);
-    window.location.replace('login.html');
+    document.body.style.opacity = '1';
   }
 });
 
